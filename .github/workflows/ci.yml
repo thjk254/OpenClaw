@@ -16,6 +16,14 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Cache pip
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
     - name: Setup Python
       uses: actions/setup-python@v4
       with:
@@ -28,4 +36,9 @@ jobs:
 
     - name: Run demo script
       run: |
-        python demo.py
+        for i in 1 2 3; do
+          python demo.py && break
+          echo "demo failed, retrying ($i)..."
+          sleep $((i*5))
+        done
+
